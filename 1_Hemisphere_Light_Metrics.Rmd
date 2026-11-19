@@ -51,7 +51,7 @@ source("./_functions/calculate_canopy_metrics.R")
 source("./_functions/make_par_image.R")
 source("./_functions/calculate_yearly_PAR.R")
 source("./_functions/calculate_gap_fraction.R")
-
+source("./_functions/get_photo_georef.R")
 
 
 selected_images <- list.files(
@@ -60,10 +60,6 @@ selected_images <- list.files(
 )
 
 #selected_images <- selected_images[1]
-
-
-
-
 tic()
 
 all_metrics <- future_lapply(
@@ -77,12 +73,18 @@ toc()
 
 metric_table <- bind_rows(all_metrics) |> dplyr::select(plot_id, site, canopy, DIFN, PAR_Transmit, PAR_TotalUnder, Le, L, Omega,
                                                         Direct_Transmit, Diffuse_Transmit, MTA.ell, LX, LXG1, LXG2, everything())
-
-
 fwrite(
   metric_table,
   file.path(
     "canopy_metrics_final",
+    "hemisphere_light_metrics.csv"
+  )
+)
+
+fwrite(
+  metric_table,
+  file.path(
+    "../Larch-Understorey/data",
     "hemisphere_light_metrics.csv"
   )
 )

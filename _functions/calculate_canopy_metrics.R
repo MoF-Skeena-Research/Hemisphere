@@ -1,9 +1,9 @@
-img = "./canopy_photos/standardized_hemi/BB_FdMR2_hemi_masked.png"
-options <- expand.grid(
-  channel = c("2BG"),
-  gamma = c(1.6),
-  stretch = c(FALSE)
-)
+# img = "./canopy_photos/standardized_hemi/BB_FdMR2_hemi_masked.png"
+# options <- expand.grid(
+#   channel = c("2BG"),
+#   gamma = c(1.6),
+#   stretch = c(FALSE)
+# )
 calculate_canopy_metrics <- function(
     img,
     options,
@@ -19,7 +19,13 @@ calculate_canopy_metrics <- function(
   for(i in seq_len(nrow(options))){
     
     opt <- options[i, ]
+    photo_loc <- get_photo_georef(img)
     
+    par_lat <- ifelse(
+      is.na(photo_loc$latitude),
+      lat,
+      photo_loc$latitude
+    )
     result <- binarize_image(
       image_file = img,
       method     = "Otsu",
@@ -43,7 +49,7 @@ calculate_canopy_metrics <- function(
     
     par <- calculate_yearly_PAR(
       image = par_image,
-      lat   = lat,
+      lat   = par_lat,
       tau   = tau,
       uoc   = uoc
     )
@@ -91,7 +97,10 @@ calculate_canopy_metrics <- function(
     ) |>
       mutate(
         Omega = if_else(L > 0, Le / L, NA_real_),
-        
+        Photo_Latitude  = photo_loc$latitude,
+        Photo_Longitude = photo_loc$longitude,
+        Photo_Elevation = photo_loc$elevation,
+        PAR_Latitude    = par_lat,
         Image    = result$image,
         Method   = "Otsu",
         Channel  = opt$channel,
